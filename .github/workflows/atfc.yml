@@ -49,8 +49,10 @@ jobs:
       - if: steps.find.outputs.tag != ''
         working-directory: upstream/launcher
         run: |
-          $proc = Start-Process -FilePath ".\target\release\larp-launcher.exe" -ArgumentList "--self-test" -PassThru -Wait
-          if ($proc.ExitCode -ne 0) { throw "Self-test failed" }
+          $proc = Start-Process -FilePath ".\target\release\larp-launcher.exe" -ArgumentList "--self-test" -PassThru -Wait -RedirectStandardOutput selftest-out.txt -RedirectStandardError selftest-err.txt
+          Get-Content selftest-out.txt
+          Get-Content selftest-err.txt
+          if ($proc.ExitCode -ne 0) { throw "Self-test failed ($($proc.ExitCode))" }
       - if: steps.find.outputs.tag != ''
         run: python unified.py pack
       - if: steps.find.outputs.tag != ''
