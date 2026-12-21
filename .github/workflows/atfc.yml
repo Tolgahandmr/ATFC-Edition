@@ -8,6 +8,8 @@ on:
         default: true
   schedule:
     - cron: '27 * * * *'
+env:
+  PYTHONUTF8: "1"
 permissions:
   contents: read
 concurrency:
@@ -55,7 +57,7 @@ jobs:
         working-directory: upstream/launcher
         run: |
           $env:ATFC_STOCK_ZIP = (Get-Item ..\..\stock.zip).FullName
-          $env:ATFC_OVERLAY_ZIP = (Get-Item ..\..\dist\ATFC-*-R*.zip).FullName
+          $env:ATFC_OVERLAY_ZIP = (Get-Item ..\..\dist\ATFC-0.*-R*.zip).FullName
           cargo test --locked -p larp-launcher --lib
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --locked -p larp-launcher --bin larp-launcher
@@ -85,4 +87,4 @@ jobs:
           set -eu
           [[ "$TAG" =~ ^v8\.[1-9][0-9]*\.[1-9][0-9]*$ ]]
           sha256sum -c SHA256SUMS.txt
-          gh release create "$TAG" *.zip ATFC-Setup.exe SHA256SUMS.txt *.tar.gz --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "ATFC $TAG" --notes "ATFC launcher ve resmi LMB motoru tek işlemde güncellenir. Motor ve MFG orijinal kaynaklarından indirilir. Kişisel medya, Türkçe yama, kayıtlar ve ayarlar korunur. Otomatik derleme/kurulum testleri geçmiştir; oyun içi GPU testi değildir."
+          gh release create "$TAG" *.zip ATFC-Setup.exe SHA256SUMS.txt *.tar.gz --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "ATFC $TAG" --notes "Yeni kurulum için ATFC-Full ZIP, mevcut kurulum için launcher üzerinden tek tık güncelleme. MFG isteğe bağlı, orijinal kaynağından indirilir. Kişisel medya, Türkçe yama, kayıtlar ve ayarlar korunur. Otomatik derleme/kurulum testleri geçmiştir; oyun içi GPU testi değildir."
