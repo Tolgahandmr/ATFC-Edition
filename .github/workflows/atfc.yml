@@ -1,0 +1,87 @@
+name: ATFC • Unified release
+on:
+  workflow_dispatch:
+    inputs:
+      rehearsal:
+        description: "Deneme (yayınlamaz)"
+        type: boolean
+        default: true
+  schedule:
+    - cron: '27 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: atfc-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    outputs:
+      tag: ${{ steps.find.outputs.tag }}
+      rehearsal: ${{ steps.find.outputs.rehearsal }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m unittest -v test_release test_unified
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTO: ${{ vars.ATFC_AUTOPUBLISH }}
+          REHEARSAL: ${{ inputs.rehearsal && 'yes' || 'no' }}
+        run: python unified.py poll
+      - if: steps.find.outputs.tag != ''
+        uses: actions/checkout@v4
+        with:
+          repository: larp-more-better/larp-more-better
+          ref: refs/tags/${{ steps.find.outputs.source }}
+          path: upstream
+          persist-credentials: false
+      - if: steps.find.outputs.tag != ''
+        run: python apply.py upstream/launcher
+      - if: steps.find.outputs.tag != ''
+        working-directory: upstream/launcher
+        run: cargo build --release --locked -p larp-launcher
+      - if: steps.find.outputs.tag != ''
+        working-directory: upstream/launcher
+        run: |
+          $proc = Start-Process -FilePath ".\target\release\larp-launcher.exe" -ArgumentList "--self-test" -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "Self-test failed" }
+      - if: steps.find.outputs.tag != ''
+        run: python unified.py pack
+      - if: steps.find.outputs.tag != ''
+        working-directory: upstream/launcher
+        run: |
+          $env:ATFC_STOCK_ZIP = (Get-Item ..\..\stock.zip).FullName
+          $env:ATFC_OVERLAY_ZIP = (Get-Item ..\..\dist\ATFC-*-R*.zip).FullName
+          cargo test --locked -p larp-launcher --lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked -p larp-launcher --bin larp-launcher
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - if: steps.find.outputs.tag != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATFC-verified
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: needs.build.outputs.tag != '' && needs.build.outputs.rehearsal != 'yes' && vars.ATFC_AUTOPUBLISH == 'yes' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ATFC-verified
+          path: dist
+      - working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -eu
+          [[ "$TAG" =~ ^v8\.[1-9][0-9]*\.[1-9][0-9]*$ ]]
+          sha256sum -c SHA256SUMS.txt
+          gh release create "$TAG" *.zip ATFC-Setup.exe SHA256SUMS.txt *.tar.gz --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "ATFC $TAG" --notes "ATFC launcher ve resmi LMB motoru tek işlemde güncellenir. Motor ve MFG orijinal kaynaklarından indirilir. Kişisel medya, Türkçe yama, kayıtlar ve ayarlar korunur. Otomatik derleme/kurulum testleri geçmiştir; oyun içi GPU testi değildir."
