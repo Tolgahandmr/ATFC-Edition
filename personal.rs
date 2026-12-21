@@ -5,7 +5,7 @@ use std::io::Read;
 #[serde(deny_unknown_fields)]
 struct Personal { schema:u32, engine:String, files:BTreeMap<String,String> }
 fn owned(p:&str)->bool{
- matches!(p,"larp-launcher.exe"|"LMB-ATFC.ico"|"artwork/launcher_hero.png"|"ATFC/repo.txt"|"ATFC/loading.jpg"|"ATFC/play.wav"|"ATFC/play.mjpg"|"ATFC/welcome.wav"|"ATFC/welcome.bgra"|"bin/CalypsoTR.dll"|"bin/CalypsoCeviri.bin"|"bin/CalypsoTRFont.gfx"|"bin/winmm.dll"|"bin/mfg/MFGUnlocker.dll"|"bin/vise.ini"|"bin/xinput1_4.dll"|"bin/vise_core.dll"|"bin/vise-bundle.json"|"bin/plugins/gta6-custom-radio.asi")
+ matches!(p,"larp-launcher.exe"|"LMB-ATFC.ico"|"artwork/launcher_hero.png"|"ATFC/repo.txt"|"ATFC/loading.jpg"|"ATFC/play.wav"|"ATFC/play.mjpg"|"ATFC/welcome.wav"|"ATFC/welcome.bgra"|"ATFC/components/Calypso-V3.zip"|"bin/vise.ini"|"bin/xinput1_4.dll"|"bin/vise_core.dll"|"bin/vise-bundle.json"|"bin/plugins/gta6-custom-radio.asi")
  || p.starts_with("bin/plugins/gta6-custom-radio/") || p.starts_with("bin/profiles/") || p.starts_with("ATFC-Notices/")
 }
 fn keep_existing(p:&str)->bool {p.starts_with("bin/plugins/gta6-custom-radio/") || p=="bin/vise.ini" || p.starts_with("ATFC/") && p!="ATFC/repo.txt"}
@@ -69,4 +69,23 @@ pub fn import(root:&Path,path:&Path)->Result<usize>{
   done.push((rel.clone(),dst.clone()));
  }
  Ok(done.len())
+}
+#[cfg(test)]
+#[test]
+fn atfc_personal_real_optional()->Result<()>{
+ let Ok(path)=std::env::var("ATFC_PERSONAL_ZIP")else{return Ok(())};
+ let d=tempfile::tempdir()?;let root=d.path();
+ fs::create_dir_all(root.join("bin"))?;
+ fs::write(root.join("bin/version.json"),br#"{"version":"0.8.1"}"#)?;
+ fs::write(root.join("larp-launcher.exe"),b"old")?;
+ fs::create_dir_all(root.join("data"))?;
+ fs::write(root.join("data/save"),b"my save")?;
+ assert!(import(root,Path::new(&path))?>0);
+ assert!(root.join("ATFC/components/Calypso-V3.zip").is_file());
+ assert!(root.join("bin/plugins/gta6-custom-radio.asi").is_file());
+ assert!(!root.join("bin/winmm.dll").exists());
+ assert!(!root.join("bin/mfg/MFGUnlocker.dll").exists());
+ assert_eq!(fs::read(root.join("data/save"))?,b"my save");
+ assert_eq!(import(root,Path::new(&path))?,0);
+ Ok(())
 }

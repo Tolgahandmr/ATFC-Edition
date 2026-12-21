@@ -214,7 +214,7 @@ pub fn atfc_setup(source:&Path)->Result<()> {
  else {ensure!(!target.exists(),"ATFC-Edition zaten var. Başka klasör seç veya mevcut launcher'ı kullan.");}
  let msg=format!("{}\n\n{}\n\n{}",target.display(),
  if existing{"ATFC bileşenleri kurulacak, değişen dosyalar yedeklenecek. Önce oyunu ve launcher'ı kapat."}
- else{"Doğrulanmış ATFC, resmi LMB paketi ve MFG Unlocker internetten indirilecek. Oyun verileri dahil değildir."},
+ else{"Doğrulanmış ATFC ve resmi LMB paketi internetten indirilecek. TR ve MFG isteğe bağlı. Oyun verileri dahil değildir."},
  if personal.is_file(){"Yerel kişisel paket de eklenecek."}else{"Türkçe yama ve kişisel medya ayrı yerel paket gerektirir."});
  if unsafe{MessageBoxW(None,&HSTRING::from(msg),w!("ATFC Edition | Kurulum"),MB_OKCANCEL|MB_ICONINFORMATION)} != IDOK {return Ok(())}
  let progress=std::sync::Arc::new(std::sync::Mutex::new(UpdateProgress::default()));let worker=progress.clone();
@@ -254,6 +254,77 @@ pub fn atfc_setup(source:&Path)->Result<()> {
  result?;
  unsafe{let _=MessageBoxW(None,w!("Kurulum tamamlandı. ATFC Launcher açılıyor."),w!("ATFC Edition"),MB_OK|MB_ICONINFORMATION);}
  std::process::Command::new(target.join("larp-launcher.exe")).current_dir(&target).spawn()?;
+ Ok(())
+}
+''')
+# R3 optional components: the home controls are direct actions, not just badges.
+shutil.copy(here/'calypso.rs',d/'src/updater/calypso.rs')
+with (d/'src/updater.rs').open('a',encoding='utf8') as o:o.write('\npub mod calypso;\n')
+edit('src/gui.rs','const ATFC_HOME_UPDATE: u32 = 2081;','const ATFC_HOME_UPDATE: u32 = 2081;\nconst ATFC_TR: u32 = 2082;\nconst ATFC_HOME_MFG: u32 = 2083;')
+edit('src/gui.rs','    PickMfgUnlocker,','    PickMfgUnlocker,\n    PickCalypso,')
+edit('src/gui.rs','    pub fn install_mfg_unlocker_file(','''    pub fn install_calypso_file(&mut self, path:PathBuf)->Result<()> {
+        self.require_settings_writer()?;
+        updater::calypso::install(&self.root,&path)?;
+        self.refresh_mods();self.recheck();
+        self.toast("Calypso V3 kuruldu".into(),None);
+        Ok(())
+    }
+    pub fn install_mfg_unlocker_file(''')
+edit('src/gui.rs','            MFG_DOWNLOAD => self.download_mfg_unlocker(|| {','''            ATFC_TR => {
+                self.require_settings_writer()?;
+                if updater::calypso::installed(&root){
+                    updater::calypso::remove(&root)?;
+                    self.refresh_mods();self.recheck();
+                    self.toast("Türkçe yama kaldırıldı · yedek korundu".into(),None);
+                }else{
+                    let exe=updater::calypso::cache(&root);
+                    let zip=updater::calypso::zip_cache(&root);
+                    if exe.is_file(){self.install_calypso_file(exe)?;}
+                    else if zip.is_file(){self.install_calypso_file(zip)?;}
+                    else{return Ok(Action::PickCalypso);}
+                }
+            }
+            ATFC_HOME_MFG => {
+                if mfg_unlocker::installed_mfg_unlockers(&root).next().is_some(){self.remove_mfg_unlocker_file()?;}
+                else {self.download_mfg_unlocker(||mfg_unlocker::RELEASE.download(&updater::WinHttpClient))?;}
+            }
+            MFG_DOWNLOAD => self.download_mfg_unlocker(|| {''')
+edit('src/window.rs','            Action::PickMfgUnlocker => {','''            Action::PickCalypso => {
+                let filters=[COMDLG_FILTERSPEC{pszName:w!("Calypso V3 (*.zip;*.exe)"),pszSpec:w!("*.zip;*.exe")}];
+                let files=pick_files(hwnd,w!("Orijinal Calypso V3 ZIP veya EXE dosyasını seç"),false,&filters)?;
+                if let Some(path)=files.into_iter().next(){a.install_calypso_file(path)?;}
+            }
+            Action::PickMfgUnlocker => {''')
+# Home optional controls, under the play/preset area.
+p=d/'src/gui/paint.rs';s=p.read_text();a=s.index('        let mods_pill_text =');b=s.index('        let mut slot = 0.;',a)
+s=s[:a]+'''        let can=self.writable()&&!self.busy()&&!self.game_running;
+        let tr=updater::calypso::installed(&self.root);
+        let mfg=mfg_unlocker::installed_mfg_unlockers(&self.root).next().is_some();
+        let fm=self.root.join("bin/plugins/gta6-custom-radio.asi").is_file();
+        self.button(p,HOME_MODS_PILL,Rect::new(x+48.,y+466.,134.,36.),"Modlar",self.cfg.mods.clean_launch);
+        self.button(p,if can{ATFC_TR}else{0},Rect::new(x+190.,y+466.,143.,36.),if tr{"TR Kaldır"}else{"TR Kur"},tr);
+        self.button(p,if can&&self.mfg_controls_visible(){ATFC_HOME_MFG}else{0},Rect::new(x+341.,y+466.,156.,36.),if !self.mfg_controls_visible(){"MFG —"}else if mfg{"MFG Kaldır"}else{"MFG Kur"},mfg);
+        let r=Rect::new(x+505.,y+466.,119.,36.);
+        p.rect(r,if fm{Rgba::hex(0x263b42)}else{PANEL},9.);
+        p.text_center(if fm{"Aleyna FM"}else{"FM —"},r.x+r.w/2.,r.y+23.,ty(15.),if fm{GREEN}else{SUB});
+'''+s[b:];p.write_text(s)
+# Existing user shortcut, game controls and the original Graphics MFG settings remain.
+# The redesigned active tab has a rose underline, not a cyan fill.
+edit('src/gui/tests.rs','''    let [red, green, _, _] = pixel(a, r.x + 8., r.y + r.h * 0.5);
+    green > 200 && red < 160''','''    let [red, green, _, _] = pixel(a, r.x + 15., r.bottom()-2.);
+    red > 200 && green < 180''')
+with (d/'src/gui/tests.rs').open('a',encoding='utf8') as o:o.write(r'''
+#[test]
+fn atfc_r3_showcase()->Result<()> {
+ let Some(out)=std::env::var_os("ATFC_PREVIEW_DIR")else{return Ok(())};
+ let d=tempfile::tempdir()?;let mut a=app(d.path())?;
+ if let Some(art)=std::env::var_os("ATFC_PREVIEW_ART"){a.art=PathBuf::from(art);a.sources=None;a.resampled=false;}
+ a.version="0.8.1".into();
+ let out=PathBuf::from(out);fs::create_dir_all(&out)?;
+ for (page,name) in [(Page::Home,"home"),(Page::Graphics,"graphics"),(Page::Mods,"mods"),(Page::Tools,"tools")] {
+  a.goto(page);a.until=0.;a.paint(OutputSpec::new(1280,800,1))?;a.soft_publish();
+  larp_ui::soft::write_png(&a.software(),&out.join(format!("r3-{name}.png")))?;
+ }
  Ok(())
 }
 ''')

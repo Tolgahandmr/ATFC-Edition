@@ -39,7 +39,7 @@ def inspect(meta,data):
 def package(meta,stock,exe,dest,revision=REV):
  v,a=inspect(meta,stock)
  require(exe.startswith(b'MZ') and len(exe)>100000 and b'Tolgahandmr/ATFC-Edition' in exe,'ATFC executable missing')
- manifest={'schema':1,'engine':v,'revision':revision,'upstream_sha256':a['digest'][7:],'launcher_sha256':sha(exe),'components':{'launcher':f'R{revision}','mfg':'1.7.3:upstream','personal':'preserve'}}
+ manifest={'schema':1,'engine':v,'revision':revision,'upstream_sha256':a['digest'][7:],'launcher_sha256':sha(exe),'components':{'launcher':f'R{revision}','mfg':'1.7.3:optional','personal':'preserve'}}
  dest.mkdir(exist_ok=True,parents=True)
  out=dest/f'ATFC-{v}-R{revision}.zip'
  with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=3) as z:

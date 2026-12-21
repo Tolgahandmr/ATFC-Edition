@@ -59,7 +59,7 @@ fn manifest(z:&mut zip::ZipArchive<&mut std::fs::File>, info:&ReleaseInfo)->Resu
  let f=z.by_name("atfc-manifest.json")?;ensure!(f.size()<65536);
  let m:Manifest=serde_json::from_reader(f)?;
  ensure!(m.schema==1 && m.engine==engine && m.revision==revision && larp_settings::hash(&m.upstream_sha256) && larp_settings::hash(&m.launcher_sha256),"ATFC manifest uyuşmazlığı");
- ensure!(m.components==BTreeMap::from([("launcher".into(),format!("R{revision}")),("mfg".into(),"1.7.3:upstream".into()),("personal".into(),"preserve".into())]),"Bilinmeyen bileşen şeması");
+ ensure!(m.components==BTreeMap::from([("launcher".into(),format!("R{revision}")),("mfg".into(),"1.7.3:optional".into()),("personal".into(),"preserve".into())]),"Bilinmeyen bileşen şeması");
  Ok(m)
 }
 fn build_combined(root:&Path, info:&ReleaseInfo, overlay:&mut std::fs::File, stock:&[u8])->Result<tempfile::NamedTempFile>{
@@ -121,15 +121,10 @@ pub fn install_new(root:&Path,client:&dyn HttpClient,progress:Option<&Arc<Mutex<
  let (mut z,_)=download_and_verify_release(root,&info,client,progress)?;
  let mut full=combined(root,&info,z.as_file_mut(),client,progress)?;
  apply_staged_update_reader(root,full.as_file_mut(),None,None,progress,replace_staged_file,replace_staged_file)?;
- let mfg=crate::mfg_unlocker::RELEASE.download(&client_adapter(client))?;
- mfg.install(root)?;
  fs::create_dir_all(root.join("ATFC"))?;
  fs::write(root.join("ATFC/repo.txt"),format!("{REPO}\n"))?;
  Ok(())
 }
-struct Adapter<'a>(&'a dyn HttpClient);
-fn client_adapter(c:&dyn HttpClient)->Adapter<'_>{Adapter(c)}
-impl HttpClient for Adapter<'_>{fn get_bytes(&self,url:&str,limit:usize)->Result<Vec<u8>>{self.0.get_bytes(url,limit)}}
 #[cfg(test)]
 #[test]
 fn atfc_v3_channel_order(){
