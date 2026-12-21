@@ -49,6 +49,43 @@ def package(meta,stock,exe,dest,revision=REV):
  (dest/'ATFC-Setup.exe').write_bytes(exe)
  (dest/'SHA256SUMS.txt').write_text(sha(out.read_bytes())+'  '+out.name+'\n'+sha(exe)+'  ATFC-Setup.exe\n',encoding='ascii',newline='\n')
  return out
+def full_package(meta,stock,exe,dest,revision=REV):
+ """Produce a fresh-install ZIP, with no third-party personal media."""
+ v,a=inspect(meta,stock)
+ name=f'ATFC-{v}-R{revision}.zip'
+ with zipfile.ZipFile(dest/name) as overlay:
+  m=json.loads(overlay.read('atfc-manifest.json'))
+  require(overlay.read('larp-launcher.exe')==exe and m['launcher_sha256']==sha(exe)
+          and m['upstream_sha256']==a['digest'][7:] and m['revision']==revision,'overlay mismatch')
+ out=dest/f'ATFC-Full-{v}-R{revision}.zip'
+ source=dest/f'ATFC-source-{v}-R{revision}.tar.gz'
+ require(source.is_file(),'missing source archive')
+ root='ATFC-Edition/'
+ with zipfile.ZipFile(io.BytesIO(stock)) as original,zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=3) as z:
+  for member in original.infolist():
+   p=member.filename.removeprefix(f'LarpMoreBetter-{v}/')
+   if p=='recomplauncher.json':continue
+   b=original.read(member)
+   if p=='larp-launcher.exe':b=exe
+   if p=='bin/SHA256SUMS.txt':
+    sums={l[66:]:l[:64] for l in b.decode('utf-8-sig').splitlines()}
+    sums.pop('recomplauncher.json',None);sums['larp-launcher.exe']=sha(exe)
+    b=''.join(f'{h}  {k}\n' for k,h in sorted(sums.items())).encode()
+   z.writestr(root+p,b)
+  z.writestr(root+'bin/atfc-release.json',json.dumps(m,indent=2))
+  z.writestr(root+'ATFC/repo.txt','Tolgahandmr/ATFC-Edition\n')
+  z.write(source,root+'ATFC-Notices/'+source.name)
+  z.write(ROOT/'LICENSE',root+'ATFC-Notices/ATFC-LICENSE.txt')
+  z.writestr(root+'ATFC-OKU.txt','ATFC Edition\nZIP dosyasını boş bir klasöre çıkar, larp-launcher.exe çalıştır. Oyun verilerini seç. TR Kur ve MFG Kur isteğe bağlı. Kişisel medya ve TR arşivi dahil değildir.\n'.encode('utf-8-sig'))
+ with zipfile.ZipFile(out) as z:
+  require(not z.testzip(),'full package CRC')
+  require(sha(z.read(root+'larp-launcher.exe'))==sha(exe),'full launcher')
+  require(sha(z.read(root+'bin/larp.exe'))==sha(zipfile.ZipFile(io.BytesIO(stock)).read(f'LarpMoreBetter-{v}/bin/larp.exe')),'full engine')
+  require(not any(p.lower().endswith(('winmm.dll','calypsotr.dll','mfgunlocker.dll')) for p in z.namelist()),'optional files activated')
+ with (dest/'SHA256SUMS.txt').open('a',encoding='ascii',newline='\n') as f:
+  f.write(f'{sha(out.read_bytes())}  {out.name}\n{sha(source.read_bytes())}  {source.name}\n')
+ return out
+
 def main():
  action=sys.argv[1]
  if action=='poll':
@@ -71,5 +108,6 @@ def main():
   require(tomllib.loads((src/'apps/larp-launcher/Cargo.toml').read_text(encoding='utf8'))['package']['version']==v,'wrong source tag')
   package(m,Path('stock.zip').read_bytes(),(src/'target/release/larp-launcher.exe').read_bytes(),Path('dist'))
   source_tar(src,Path(f'dist/ATFC-source-{v}-R{REV}.tar.gz'))
+  full_package(m,Path('stock.zip').read_bytes(),(src/'target/release/larp-launcher.exe').read_bytes(),Path('dist'))
  else:raise ValueError(action)
 if __name__=='__main__':main()

@@ -142,7 +142,7 @@ pub fn atfc_api()->Option<String>{
  edit(paint,'updater::atfc_api()','updater::atfc_api(&self.root)')
  edit(up,'&& v["cache_epoch"]=="v080-a" && v["config_schema"]==1','&& v["cache_epoch"]=="v080-a" && v["config_schema"]==1 && v["min_launcher"]==ver.trim_start_matches(\'v\') && v["shader_hash"]=="1b3ed57b2809074f3ad7d4a28fca95720ed75ce97af8cacba46905224044d077"')
  # Rehearse true channel parsing in the headless test.
- p=d/up;s=p.read_text();start=s.index('    fn run_cli_check_reports_structured_update_status_without_network()');end=s.index('\n    #[test]',start)
+ p=d/up;s=p.read_text(encoding='utf8');start=s.index('    fn run_cli_check_reports_structured_update_status_without_network()');end=s.index('\n    #[test]',start)
  s=s[:start]+r'''    fn run_cli_check_reports_structured_update_status_without_network() -> Result<()> {
         let d=tempfile::tempdir()?;let root=d.path();
         fs::create_dir_all(root.join("bin"))?;
@@ -159,11 +159,11 @@ pub fn atfc_api()->Option<String>{
         Ok(())
     }
 '''+s[end:]
- p.write_text(s)
+ p.write_text(s,encoding='utf8')
  # Existing upstream downloader tests still cover upstream staging internals; new
  # production GUI tests exercise the strict ATFC route without any bypasses.
  edit(test,'b.text.contains("v0.7.0 → v0.7.1 available")','b.text.contains("v0.7.0 → v0.7.1 hazır")')
- p=d/test;s=p.read_text()
+ p=d/test;s=p.read_text(encoding='utf8')
  start=s.index('fn startup_update_check_silent_offline_and_tools_overlay_controls()')
  end=s.index('\n#[test]',start)
  f=s[start:end]
@@ -239,10 +239,10 @@ fn atfc_home_channel_and_preview()->Result<()> {
  Ok(())
 }
 '''
- p.write_text(s)
- p=d/test;s=p.read_text();i=s.index('fn recomplauncher_suppresses_the_startup_update_check()');j=s.index('\n#[test]',i)
+ p.write_text(s,encoding='utf8')
+ p=d/test;s=p.read_text(encoding='utf8');i=s.index('fn recomplauncher_suppresses_the_startup_update_check()');j=s.index('\n#[test]',i)
  f=s[i:j].replace('let mut a = app(d.path())?;','let mut a = app(d.path())?;\n    atfc_channel_fixture(d.path())?;').replace('assert_eq!(calls.load(Ordering::SeqCst), 4);','assert_eq!(calls.load(Ordering::SeqCst), 2);')
- p.write_text(s[:i]+f+s[j:])
+ p.write_text(s[:i]+f+s[j:],encoding='utf8')
  edit(paint,'Rect::new(x + 47., y + 25., 46., 30.)','Rect::new(x + 47., y + 25., 54., 30.)')
  edit(gui,'    "Display & HDR",\n    "Controls",\n    "Overlay & HUD",','    "Display",\n    "Controls",\n    "Overlay",')
  edit(gui,'    "Pre-Launch",\n    "Mods",','    "Prelaunch",\n    "Mods",')

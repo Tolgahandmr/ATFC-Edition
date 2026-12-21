@@ -164,7 +164,7 @@ from ui import customize
 customize(d)
 from brand import customize as brand
 brand(d)
-with (d/'src/updater.rs').open('a',encoding='utf8') as o:o.write('\npub const ATFC_REVISION:u64='+str(int((here/'revision.txt').read_text()))+';\n')
+with (d/'src/updater.rs').open('a',encoding='utf8') as o:o.write('\npub const ATFC_REVISION:u64='+str(int((here/'revision.txt').read_text(encoding='utf8')))+';\n')
 shutil.copy(here/'channel.rs',d/'src/updater/atfc_channel.rs') if (d/'src/updater').exists() else None
 (d/'src/updater').mkdir(exist_ok=True)
 shutil.copy(here/'channel.rs',d/'src/updater/atfc_channel.rs')
@@ -296,7 +296,7 @@ edit('src/window.rs','            Action::PickMfgUnlocker => {','''            A
             }
             Action::PickMfgUnlocker => {''')
 # Home optional controls, under the play/preset area.
-p=d/'src/gui/paint.rs';s=p.read_text();a=s.index('        let mods_pill_text =');b=s.index('        let mut slot = 0.;',a)
+p=d/'src/gui/paint.rs';s=p.read_text(encoding='utf8');a=s.index('        let mods_pill_text =');b=s.index('        let mut slot = 0.;',a)
 s=s[:a]+'''        let can=self.writable()&&!self.busy()&&!self.game_running;
         let tr=updater::calypso::installed(&self.root);
         let mfg=mfg_unlocker::installed_mfg_unlockers(&self.root).next().is_some();
@@ -307,7 +307,7 @@ s=s[:a]+'''        let can=self.writable()&&!self.busy()&&!self.game_running;
         let r=Rect::new(x+505.,y+466.,119.,36.);
         p.rect(r,if fm{Rgba::hex(0x263b42)}else{PANEL},9.);
         p.text_center(if fm{"Aleyna FM"}else{"FM —"},r.x+r.w/2.,r.y+23.,ty(15.),if fm{GREEN}else{SUB});
-'''+s[b:];p.write_text(s)
+'''+s[b:];p.write_text(s,encoding='utf8')
 # Existing user shortcut, game controls and the original Graphics MFG settings remain.
 # The redesigned active tab has a rose underline, not a cyan fill.
 edit('src/gui/tests.rs','''    let [red, green, _, _] = pixel(a, r.x + 8., r.y + r.h * 0.5);
@@ -328,3 +328,41 @@ fn atfc_r3_showcase()->Result<()> {
  Ok(())
 }
 ''')
+
+# R4: use a persistent local icon when available and set both Win32 window
+# icon sizes before showing the window. The embedded icon remains the fallback.
+edit('build.rs','    println!("cargo:rerun-if-changed=build.rs");','''    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=atfc.ico");
+    println!("cargo:rerun-if-env-changed=ATFC_PRIVATE_ICON");
+    if let Ok(path)=env::var("ATFC_PRIVATE_ICON") { println!("cargo:rerun-if-changed={path}"); }''')
+edit('build.rs','fs::read("atfc.ico").unwrap_or_else(|_|generate_ico())','atfc_icon()')
+edit('build.rs','fs::read("atfc.ico").unwrap_or_else(|_| generate_ico())','atfc_icon()')
+edit('build.rs','fn main() {','''fn atfc_icon() -> Vec<u8> {
+    let path = env::var("ATFC_PRIVATE_ICON").unwrap_or_else(|_| "atfc.ico".into());
+    fs::read(&path).expect("ATFC icon is required")
+}
+fn main() {''')
+edit('build.rs','name="LarpMoreBetter.LmbLauncher"','name="ATFC.Edition.Launcher"')
+edit('build.rs','<description>LMB Launcher</description>','<description>ATFC Edition Launcher</description>')
+edit('build.rs','VALUE "FileDescription", "LMB Launcher\\0"','VALUE "FileDescription", "ATFC Edition Launcher\\0"')
+edit('build.rs','VALUE "ProductName", "Larp More Better\\0"','VALUE "ProductName", "ATFC Edition\\0"')
+edit('src/window.rs','    hwnd: HWND,\n    chain: Option<Chain>,','    hwnd: HWND,\n    atfc_icons: [Option<HICON>;2],\n    chain: Option<Chain>,')
+edit('src/window.rs','            let _ = DestroyWindow(self.hwnd);','''            let _ = DestroyWindow(self.hwnd);
+            for icon in self.atfc_icons.into_iter().flatten() { let _ = DestroyIcon(icon); }''')
+edit('src/window.rs','            let dark = 1i32;','''            // Load a preserved personal ICO from the launcher root after an update,
+            // otherwise use the embedded ATFC resource. Explicitly set small and big
+            // icons so Windows taskbar and Alt-Tab do not use upstream branding.
+            let file = std::env::current_exe().ok().and_then(|p|p.parent().map(|d|d.join("LMB-ATFC.ico"))).filter(|p|p.is_file());
+            let sizes=[(ICON_BIG,SM_CXICON,SM_CYICON),(ICON_SMALL,SM_CXSMICON,SM_CYSMICON)];
+            let mut atfc_icons=[None,None];
+            for (i,(which,x,y)) in sizes.into_iter().enumerate(){
+                let (cx,cy)=(GetSystemMetricsForDpi(x,dpi as u32),GetSystemMetricsForDpi(y,dpi as u32));
+                let local=file.as_ref().and_then(|p|LoadImageW(None,&HSTRING::from(p.as_os_str()),IMAGE_ICON,cx,cy,LR_LOADFROMFILE).ok()).map(|h|HICON(h.0));
+                let icon=local.or_else(||LoadImageW(Some(instance),windows::core::PCWSTR(1usize as *const u16),IMAGE_ICON,cx,cy,LR_DEFAULTCOLOR).ok().map(|h|HICON(h.0)));
+                if let Some(icon)=icon {
+                    let _=SendMessageW(hwnd,WM_SETICON,Some(WPARAM(which as usize)),Some(LPARAM(icon.0 as isize)));
+                    atfc_icons[i]=Some(icon);
+                }
+            }
+            let dark = 1i32;''')
+edit('src/window.rs','                hwnd,\n                chain: None,','                hwnd,\n                atfc_icons,\n                chain: None,')

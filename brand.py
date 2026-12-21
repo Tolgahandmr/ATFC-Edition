@@ -1,10 +1,10 @@
 """ATFC visual layer, independent of engine and component installer."""
 def customize(d):
  def edit(f,a,b,all=False):
-  p=d/f;s=p.read_text()
+  p=d/f;s=p.read_text(encoding='utf8')
   n=s.count(a)
   if not n or (n!=1 and not all):raise ValueError((f,a[:80],n))
-  p.write_text(s.replace(a,b))
+  p.write_text(s.replace(a,b),encoding='utf8')
  paint='src/gui/paint.rs'; gui='src/gui.rs'
  for a,b in {'0x100e20':'0x0b1020','0x201c33':'0x181c30','0x4a415f':'0x383d57','0xff94b8':'0xff8fae','0xffc573':'0xffc68f','0xff9184':'0xff9a91','0xff75b6':'0xeb72ac','0x14353e':'0x352440','0x36314c':'0x302b48','[16., 14., 32.]':'[11., 16., 32.]','[16, 14, 32, 255]':'[11, 16, 32, 255]'}.items():
   edit(paint,a,b,True)

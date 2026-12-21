@@ -4,6 +4,7 @@ ATFC bağımsız launcher arayüzü, introlar, kişisel mod katmanı ve otomatik
 
 ## Kurulum / güncelleme
 
+- Temiz kurulumda Releases içindeki **ATFC-Full-<LMB>-R<revizyon>.zip** tam port paketini çıkarıp larp-launcher.exe çalıştır; oyun verileri ayrı. Kişisel medya dahil değildir.
 - [Releases](https://github.com/Tolgahandmr/ATFC-Edition/releases/latest) içinden **ATFC-Setup.exe** çalıştır. Bir üst klasör seç. Setup son doğrulanmış ATFC sürümünü ve onun resmî LMB tam paketini indirir, SHA-256 kontrolünden geçirir ve yeni ATFC-Edition klasörünü oluşturur. Oyunun kendi verileri dahil değildir. Bu imzasız Windows x64 programıdır; güvenlik denetimlerini kapatma.
 - Mevcut ATFC kurulumu: launcher ayarları değiştirmeden tek tıkla LMB ve ATFC sürümünü birleştirir. Ana sayfada **Güncelle**; eski sürümü atlamış olsan da tam paketi indirir. ATFC revizyonu LMB değişmeden de yükseltilebilir. Oyun açıksa güncelleme engellenir. İşlem eski dosyaları yedekler; Araçlar'da geri alma seçeneği bulunur.
 - Kişisel kurulum: kullanıcının izinli medya ve yama dosyaları ayrı `ATFC-personal.zip` olarak Setup yanında yer alabilir. Mevcut LMB kökünü seçerek, ya da temiz kurulum üst klasörünü seçerek içeri aktar. Paket **sadece belirtilen motor sürümüne** kurulabilir. Mevcut kişiselleştirilmiş radyo müzikleri/ayarları ve intro korunur. Değiştirilen dosyalar `ATFC-backups/personal-*/` içine yedeklenir. Launcher ana sayfasındaki **TR Kur / TR Kaldır** ve **MFG Kur / MFG Kaldır** isteğe bağlıdır. TR için Calypso V3 orijinal ZIP/EXE dosyasını seç; MFG isteğe bağlı olarak resmi kaynağından doğrulanarak indirilir. TR dosyaları `bin/winmm.dll` (Calypso proxy), `bin/CalypsoTR.dll`, `bin/CalypsoCeviri.bin`, `bin/CalypsoTRFont.gfx`; MFG ayrı `bin/mfg/MFGUnlocker.dll`.
@@ -29,3 +30,5 @@ cargo build --release --locked -p larp-launcher
 cargo test --locked -p larp-launcher --lib
 cargo test --locked -p larp-launcher --bin larp-launcher
 ```
+
+R4: Windows küçük/büyük pencere ikonu korunmuş yerel LMB-ATFC.ico dosyasından, yoksa gömülü ATFC kaynağından yüklenir. Özel EXE derlemesinde ATFC_PRIVATE_ICON ortam değişkeni tam ICO yoluna ayarlanabilir. Eski görev çubuğu sabitlemesini kaldırıp yeni EXE üzerinden yeniden sabitle.
