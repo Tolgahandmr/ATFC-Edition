@@ -366,3 +366,6 @@ edit('src/window.rs','            let dark = 1i32;','''            // Load a pre
             }
             let dark = 1i32;''')
 edit('src/window.rs','                hwnd,\n                chain: None,','                hwnd,\n                atfc_icons,\n                chain: None,')
+
+# R5.
+exec(compile((here/'r5.py').read_text(encoding='utf8'),str(here/'r5.py'),'exec'))

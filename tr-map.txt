@@ -1,0 +1,234 @@
+Graphics|Grafik ayarları
+Display & HDR|Ekran ve HDR
+Controls|Kontroller
+Overlay & HUD|Arayüz ve göstergeler
+Experimental|Deneysel ayarlar
+Pre-Launch|Başlatma ayarları
+Raw Engine Tweaks|Gelişmiş motor ayarları
+Graphics preset|Grafik profili
+Upscaler|Görüntü ölçekleme
+Upscaling quality|Ölçekleme kalitesi
+DLSS model preset|DLSS model seçimi
+Ray Reconstruction|Işın yeniden yapılandırma (RR)
+Ray Reconstruction quality|RR görüntü kalitesi
+FG camera mode|Kare üretimi kamera modu
+Frame generation backend|Kare üretimi yöntemi
+Frame generation multiplier|Kare üretimi çarpanı
+Latency mode|Gecikme azaltma
+Sharpening|Keskinlik
+Sharpening mode|Keskinleştirme yöntemi
+Texture detail|Doku ayrıntısı
+Texture LOD bias|Doku uzaklık ayarı (LOD)
+Ray tracing quality|Işın izleme kalitesi
+Motion blur|Hareket bulanıklığı
+Depth of field|Alan derinliği
+Screen vignette|Kenar karartması
+Aim vignette|Nişan alırken karartma
+Heatwave|Sıcak hava dalgalanması
+View distance|Görüş mesafesi
+Soft shadows|Yumuşak gölgeler
+Object detail distance|Nesne ayrıntı mesafesi
+16x anisotropic filtering|16× anizotropik filtreleme
+Hair tile shadows|Saç gölgeleri
+Tree tessellation|Ağaç geometrisi ayrıntısı
+Sun shadow quality|Güneş gölgesi kalitesi
+Local shadow quality|Yerel gölge kalitesi
+Volumetrics quality|Hacimsel efekt kalitesi
+Reflection quality|Yansıma kalitesi
+Water quality|Su kalitesi
+Video memory budget|Ekran kartı bellek sınırı
+Title render scale|İç çözünürlük ölçeği
+Temporal anti-aliasing|Zamansal kenar yumuşatma
+Gamma|Gama
+Texture streaming budget|Doku akış bütçesi
+Motion blur strength|Hareket bulanıklığı şiddeti
+Motion blur limit|Hareket bulanıklığı sınırı
+Resolution|Çözünürlük
+Window mode|Pencere modu
+Frame pacing|Kare zamanlaması
+Frame rate cap|FPS sınırı
+Disable tearing|Yırtılmayı engelle
+Sync interval|Senkron aralığı
+Background FPS|Arka planda FPS
+HDR output|HDR çıkışı
+Automatic HDR detection|Otomatik HDR algılama
+HDR tone mapping|HDR ton eşleme
+HDR peak brightness|HDR tepe parlaklığı
+HDR paper white|HDR referans beyazı
+HDR brightness|HDR parlaklığı
+Keyboard and mouse|Klavye ve fare
+Keyboard driving|Klavyeyle araç sürme
+Mixed input|Karma giriş
+Button prompts|Tuş simgeleri
+Keyboard and mouse preset|Klavye ve fare profili
+First person|Birinci şahıs görünümü
+First-person shortcut|Birinci şahıs kısayolu
+DualSense haptics|DualSense dokunsal geri bildirim
+DualSense PS5 feel|DualSense PS5 hissi
+DualSense haptics gain|DualSense titreşim kazancı
+DualSense adaptive triggers|DualSense uyarlanabilir tetikler
+DualSense trigger strength|DualSense tetik kuvveti
+DualSense trigger rumble|DualSense tetik titreşimi
+DualSense speaker|DualSense hoparlörü
+DualSense speaker gain|DualSense hoparlör seviyesi
+DualSense police radio|DualSense polis telsizi
+DualSense lightbar|DualSense ışık çubuğu
+DualSense touchpad map|DualSense dokunmatik harita
+Performance HUD|Performans göstergesi
+FPS monitor style|FPS göstergesi stili
+HUD corner|Gösterge konumu
+HUD hardware specs|Donanım bilgilerini göster
+Shader notification|Shader bildirimi
+Reduce motion|Animasyonları azalt
+Startup shortcut hint|Başlangıç kısayolu ipucu
+Controller overlay shortcut|Kontrolcü arayüz kısayolu
+Achievements|Başarımlar
+DLSS 5 Neural Rendering|DLSS 5 sinirsel görüntüleme
+DLSS 5 NR intensity|DLSS 5 NR yoğunluğu
+DLSS 5 NR structure|DLSS 5 NR yapı ayarı
+DLSS 5 NR tone|DLSS 5 NR ton ayarı
+DLSS 5 NR skin|DLSS 5 NR cilt ayarı
+DLSS 5 model build|DLSS 5 model türü
+Ultra ray-traced GI|Ultra ışın izlemeli aydınlatma
+Beer RR (Raw Reflections)|Beer RR (ham yansımalar)
+Allow Frame Warp with frame generation|Kare üretiminde Frame Warp
+First-person FOV (Experimental)|Birinci şahıs görüş açısı (deneysel)
+Weather fix|Hava durumu düzeltmesi
+Rain fix|Yağmur düzeltmesi
+Water disturber order|Su efektleri sıralaması
+Console base profile|Temel konsol profili
+Monitor|Monitör
+Startup movies|Başlangıç videoları
+Other add-on IDs|Diğer ek içerik kimlikleri
+Memory mode|Bellek modu
+Shader prewarm|Shader ön hazırlığı
+VRAM cap|VRAM sınırı
+Shader replacements|Shader değişimleri
+HUD and UI resolution|Arayüz çözünürlüğü
+Check for updates|Güncelleme kontrolü
+Update channel|Güncelleme kanalı
+Auto|Otomatik
+On|Açık
+Off|Kapalı
+Default|Varsayılan
+Native|Doğal
+Ultra Quality|Ultra kalite
+Quality|Kalite
+Balanced|Dengeli
+Perf|Performans
+Ultra Perf|Ultra performans
+Low|Düşük
+Medium|Orta
+High|Yüksek
+Ultra|Ultra
+Full|Tam
+1 Level Down|1 kademe düşük
+2 Levels Down|2 kademe düşük
+Essential|Gerekli olanlar
+Fast|Hızlı
+Custom|Özel
+Uncapped|Sınırsız
+Match monitor|Monitörle aynı
+Borderless|Kenarlıksız
+Fullscreen|Tam ekran
+Windowed|Pencereli
+Auto VRR|Otomatik VRR
+Manual|Elle
+Stable|Kararlı
+Experimental|Deneysel
+Top Left|Sol üst
+Top Center|Orta üst
+Top Right|Sağ üst
+Bottom Left|Sol alt
+Bottom Right|Sağ alt
+None|Yok
+Empty|Boş
+Classic|Klasik
+Modern|Modern
+Intro|Giriş
+All|Tümü
+Low-Spec 8GB|8 GB düşük bellek
+High-End PC|Üst seviye PC
+Can be changed in F10 during play.|Oyun içinde F10 menüsünden değiştirilebilir.
+Takes effect when the game resets the renderer.|Görüntü oluşturucu yeniden başlatıldığında uygulanır.
+Takes effect on game restart.|Oyunu yeniden açınca uygulanır.
+Search settings… (/)|Ayar ara… (/)
+Press Esc or click × to clear search.|Aramayı temizlemek için Esc veya ×.
+Import preset|Profil içe aktar
+Export preset|Profil dışa aktar
+Choose your game|Oyun klasörünü seç
+Choose a profile|Grafik profili seç
+Choose a graphics preset|Grafik profili seç
+Quit|Çıkış
+‹ Back|‹ Geri
+Back|Geri
+Next|İleri
+Continue|Devam et
+Finish|Bitir
+Done|Tamam
+Browse|Gözat
+Browse…|Gözat…
+Reload|Yenile
+Keep mine|Benim ayarlarımı koru
+Fix|Düzelt
+Open settings|Ayarları aç
+Fix pagefile (Admin)|Sanal belleği düzelt
+Health checks run when the launcher opens|Sistem kontrolleri açılışta yapılır
+Checking your PC…|Bilgisayar kontrol ediliyor…
+GRAPHICS|EKRAN KARTI
+VIDEO MEMORY|VRAM
+DISPLAY|EKRAN
+Unknown|Bilinmiyor
+System adapter|Sistem bağdaştırıcısı
+No active display|Etkin ekran yok
+Close Steam for me|Steam’i kapat
+Shader cache|Shader önbelleği
+Save manager|Kayıt yöneticisi
+Import, back up and restore saves|Kayıt aktar, yedekle ve geri yükle
+Snapshots|Ayar yedekleri
+Restore earlier settings|Önceki ayarları geri yükle
+Performance overlay and HUD settings|Performans ve arayüz ayarları
+Already in Steam · Add again|Steam’de var · Yeniden ekle
+Sign into Steam once first|Önce Steam’e giriş yap
+Shortcut with artwork|Görselli kısayol
+Desktop shortcut|Masaüstü kısayolu
+Start the game from your desktop|Oyunu masaüstünden başlat
+NVIDIA shader heap|NVIDIA shader belleği
+Bug report|Hata raporu
+Zip of logs · includes latest save|Günlükler ve son kayıt
+Zip of logs for a bug report|Hata raporu için günlükleri paketle
+Open logs folder|Günlük klasörünü aç
+Launcher and game logs|Launcher ve oyun günlükleri
+Open lmb.toml|lmb.toml dosyasını aç
+All launcher settings in one file|Tüm ayarlar tek dosyada
+Developer overrides|Geliştirici ayarları
+Include latest save|Son kaydı dahil et
+Attach your newest save to bug reports|Hata raporuna son kaydı ekle
+Game is running — edit settings in F10 (changes reload automatically when you exit)|Oyun açık. F10 ile ayarları değiştir; çıkışta otomatik yenilenir.
+lmb.toml changed outside the launcher|lmb.toml başka bir uygulamada değiştirildi
+2 MB Large Pages: Active|2 MB bellek sayfaları: Etkin
+2 MB Large Pages|2 MB bellek sayfaları
+Install|Kur
+Remove|Kaldır
+Refresh|Yenile
+Installed|Kurulu
+Not installed|Kurulu değil
+Enable|Etkinleştir
+Disable|Devre dışı bırak
+Enabled|Etkin
+Disabled|Devre dışı
+Open folder|Klasörü aç
+Open mods folder|Mod klasörünü aç
+All mods|Tüm modlar
+Mods|Modlar
+No mods installed|Kurulu mod yok
+Clean launch|Modsuz başlat
+Cancel|İptal
+Apply|Uygula
+Restore|Geri yükle
+Delete|Sil
+Clear|Temizle
+Undo|Geri al
+Close|Kapat
+Select|Seç
+Low-Spec 8GB|8 GB düşük bellek

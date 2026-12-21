@@ -32,3 +32,8 @@ cargo test --locked -p larp-launcher --bin larp-launcher
 ```
 
 R4: Windows küçük/büyük pencere ikonu korunmuş yerel LMB-ATFC.ico dosyasından, yoksa gömülü ATFC kaynağından yüklenir. Özel EXE derlemesinde ATFC_PRIVATE_ICON ortam değişkeni tam ICO yoluna ayarlanabilir. Eski görev çubuğu sabitlemesini kaldırıp yeni EXE üzerinden yeniden sabitle.
+
+## R5 — dengeli bellek ve Türkçe arayüz
+- Ana sayfadaki **8 GB VRAM / 16 GB RAM → Uygula** tek işlemde LMB'nin desteklediği bellek profilini kaydeder: Series X temel, 85% VRAM tavanı, 3600 MiB doku akışı, düşük bellek modu, gerekli shader hazırlığı, orta gölge/yansımalar/hacimsel efekt, RR kapalı, DLSS Quality (RTX) veya FSR Quality, otomatik 2× kare üretimi. Kişisel çözünürlük, kontroller, kayıtlar ve MFG kurulum tercihi korunur. Ayar değişikliklerinden önce otomatik yedek alınır. Gerçek RAM/VRAM/FPS kazancı Windows oyun içi ölçüm ister; yeni motor ikilisi değiştirilmemiştir.
+- Sekmeler arası ~360 ms yumuşak geçiş. Yerel artwork klasöründe atfc_tab_graphics.jpg, atfc_tab_display.jpg, atfc_tab_controls.jpg, atfc_tab_overlay.jpg, atfc_tab_experimental.jpg, atfc_tab_prelaunch.jpg, atfc_tab_mods.jpg, atfc_tab_tools.jpg varsa kullanılır. Yoksa özgün renkli varsayılan fonlar.
+- Özel GitHub deposunda tek tık güncelleme için GitHub CLI'yi resmi kaynağından bir kez yükleyip `gh auth login` çalıştır. Launcher yalnızca ATFC deposunun doğrulanmış adreslerinde CLI kullanır; hiçbir parola veya erişim anahtarı arşive gömülmez.
